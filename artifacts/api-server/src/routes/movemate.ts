@@ -11,7 +11,7 @@ import {
   extractProfile,
   generatePlan,
 } from "../lib/movemate";
-import { answerWithMoveMate, isLunaEnabled } from "../lib/luna-assistant";
+import { answerWithMoveMate } from "../lib/luna-assistant";
 
 const router: IRouter = Router();
 
@@ -40,7 +40,7 @@ router.post("/generate-plan", (req, res): void => {
 });
 
 router.get("/assistant-status", (_req, res) => {
-  res.json({ aiPowered: isLunaEnabled(), model: isLunaEnabled() ? "gpt-6-luna" : null });
+  res.json({ aiPowered: false, model: null });
 });
 
 router.post("/chat", async (req, res): Promise<void> => {
@@ -52,7 +52,8 @@ router.post("/chat", async (req, res): Promise<void> => {
   }
 
   try {
-    const result = await answerWithMoveMate(parsed.data);
+    const apiKey = req.get("x-openai-api-key");
+    const result = await answerWithMoveMate(parsed.data, apiKey);
     res.json(ChatWithMoveMateResponse.parse(result));
   } catch (error) {
     req.log.warn({ error }, "MoveMate Luna reply failed; using the free demo guide");

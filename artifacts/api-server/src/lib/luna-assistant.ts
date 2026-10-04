@@ -34,18 +34,14 @@ function getOutputText(data: unknown): string {
     .trim();
 }
 
-function getNodeApiKey(): string | undefined {
-  return typeof process !== "undefined" ? process.env.OPENAI_API_KEY?.trim() : undefined;
-}
-
-export function isLunaEnabled(apiKey = getNodeApiKey()): boolean {
+export function isLunaEnabled(apiKey?: string): boolean {
   return Boolean(apiKey?.trim());
 }
 
 export async function answerWithMoveMate(input: MoveMateChatInput, configuredApiKey?: string) {
   // Task completion and settlement points are always decided by app logic.
   const statefulReply = answerChat(input);
-  const apiKey = (configuredApiKey ?? getNodeApiKey())?.trim();
+  const apiKey = configuredApiKey?.trim();
   if (!apiKey) return { ...statefulReply, aiPowered: false };
 
   const conversationHistory = input.conversationHistory ?? [];

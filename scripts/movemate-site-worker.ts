@@ -1,7 +1,7 @@
 import { answerChat, extractProfile, generatePlan } from "../artifacts/api-server/src/lib/movemate";
-import { answerWithMoveMate, isLunaEnabled } from "../artifacts/api-server/src/lib/luna-assistant";
+import { answerWithMoveMate } from "../artifacts/api-server/src/lib/luna-assistant";
 
-type WorkerEnv = { OPENAI_API_KEY?: string };
+type WorkerEnv = Record<string, never>;
 type StaticAsset = { contentType: string; body: string };
 
 // The build script replaces this token with the compiled Vite assets.
@@ -21,11 +21,10 @@ function decodeAsset(path: string, asset: StaticAsset) {
   return bytes;
 }
 
-async function handleApi(request: Request, env: WorkerEnv) {
+async function handleApi(request: Request, _env: WorkerEnv) {
   const { pathname } = new URL(request.url);
   if (request.method === "GET" && pathname === "/api/assistant-status") {
-    const aiPowered = isLunaEnabled(env.OPENAI_API_KEY);
-    return json({ aiPowered, model: aiPowered ? "gpt-6-luna" : null });
+    return json({ aiPowered: false, model: null });
   }
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
@@ -38,11 +37,12 @@ async function handleApi(request: Request, env: WorkerEnv) {
 
   if (pathname === "/api/speech") {
     if (typeof body.text !== "string" || !body.text.trim() || body.text.length > 2400) return json({ error: "Speech text must be between 1 and 2400 characters" }, 400);
-    if (!env.OPENAI_API_KEY?.trim()) return json({ error: "Voice is not configured" }, 503);
+    const apiKey = request.headers.get("x-openai-api-key")?.trim();
+    if (!apiKey) return json({ error: "Add your OpenAI API key to use AI voice" }, 401);
     try {
       const speech = await fetch("https://api.openai.com/v1/audio/speech", {
         method: "POST",
-        headers: { authorization: `Bearer ${env.OPENAI_API_KEY.trim()}`, "content-type": "application/json" },
+        headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
         body: JSON.stringify({ model: "gpt-4o-mini-tts", voice: "onyx", input: body.text, response_format: "mp3", instructions: "Speak warmly and clearly as a helpful male relocation companion. Use a relaxed conversational pace." }),
         signal: AbortSignal.timeout(12_000),
       });
@@ -63,7 +63,7 @@ async function handleApi(request: Request, env: WorkerEnv) {
       return json({ error: "A message, profile, plan, and completed task list are required" }, 400);
     }
     try {
-      return json(await answerWithMoveMate(body as Parameters<typeof answerChat>[0], env.OPENAI_API_KEY));
+      return json(await answerWithMoveMate(body as Parameters<typeof answerChat>[0], request.headers.get("x-openai-api-key") ?? undefined));
     } catch {
       return json({ ...answerChat(body as Parameters<typeof answerChat>[0]), aiPowered: false });
     }

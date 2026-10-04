@@ -229,6 +229,7 @@ body { min-width: 320px; }
 .chat-loading{display:flex;align-items:center;gap:4px;color:#879086;font-size:9px;padding:7px 4px}.chat-loading span{width:5px;height:5px;background:#aebdae;border-radius:50%;animation:typing .9s ease-in-out infinite}.chat-loading span:nth-child(2){animation-delay:.12s}.chat-loading span:nth-child(3){animation-delay:.24s}
 .chat-error{font-size:10px;color:#a44f43;background:#f8ebe3;padding:9px 10px;border-radius:12px}.chat-error button{display:block;margin-top:6px;border:0;background:none;color:#81533f;font-weight:700;padding:2px}
 .chat-caption{text-align:center;color:#92958a;font-size:9px;padding:8px 12px 4px}
+.chat-key-setup{display:grid;gap:4px;padding:7px 12px 2px}.chat-key-setup label{font-size:10px;font-weight:700;color:#53695e}.chat-key-setup input{width:100%;border:1px solid #e8e0d1;background:#faf8f1;border-radius:9px;padding:8px 10px;color:#3d594e;font-size:11px}.chat-key-setup small{font-size:8px;line-height:1.35;color:#92958a}
 .chat-composer{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid #eee8dc}
 .chat-composer input{min-width:0;flex:1;border:1px solid #e8e0d1;background:#faf8f1;border-radius:13px;padding:11px 12px;color:#3d594e;font-size:11px}
 .chat-composer input::placeholder{color:#a1a197}.chat-composer button{width:40px;height:40px;border:0;border-radius:13px;background:#315f55;color:#fff8ec;display:grid;place-items:center}.chat-composer button:disabled{opacity:.42;cursor:not-allowed}

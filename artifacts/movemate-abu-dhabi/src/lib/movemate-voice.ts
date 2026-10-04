@@ -8,6 +8,8 @@ let utterance: SpeechSynthesisUtterance | null = null;
 let finish: (() => void) | null = null;
 let cleanups: (() => void)[] = [];
 let status = '';
+let openAIApiKey = '';
+export function setMoveMateApiKey(value: string) { openAIApiKey = value.trim(); }
 const listeners = new Set<(status: string) => void>();
 function report(value: string) { status = value; listeners.forEach(listener => listener(value)); }
 export function subscribeVoiceStatus(listener: (status: string) => void) {
@@ -72,7 +74,7 @@ export function sayMoveMate(text: string, enabled: boolean, onSpeaking: (value: 
     player.src = silent;
     void player.play().catch(() => {});
     report('Generating OpenAI voice · AI-generated audio');
-    void fetch('/api/speech', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: text.slice(0, 2400) }), signal: controller.signal })
+    void fetch('/api/speech', { method: 'POST', headers: { 'content-type': 'application/json', ...(openAIApiKey ? { 'x-openai-api-key': openAIApiKey } : {}) }, body: JSON.stringify({ text: text.slice(0, 2400) }), signal: controller.signal })
       .then(async response => {
         if (!response.ok) throw new Error('Speech unavailable');
         const blob = await response.blob();

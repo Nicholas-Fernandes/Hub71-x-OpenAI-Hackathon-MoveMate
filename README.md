@@ -1,13 +1,26 @@
 # MoveMate
 
-MoveMate is an AI relocation companion that turns the move to Abu Dhabi into a structured journey, with a personalized plan, document guidance, and settlement support.
+**AI relocation companion for moving to Abu Dhabi** — built for the Hub71 AI Hackathon.
+
+MoveMate turns relocation into a structured journey with a personalized settlement plan, document guidance, and step-by-step task tracking.
 
 ## Try it
 
-The rule-based move guide works without an API key. To enable AI chat and generated voice, open the assistant, paste your own OpenAI API key, and keep it in that browser tab. Each visitor supplies and pays for their own OpenAI API usage; this project does not provide or use a shared owner key.
+- The **rule-based move guide** works out of the box with no API key required.
+- To enable **AI chat and generated voice**, open the assistant and paste your own OpenAI API key.
+- The key stays in browser session storage and is sent in the `x-openai-api-key` header only for AI requests; the MoveMate server forwards it to OpenAI and never persists or logs it. Clear the field or close the tab to remove it.
 
-The key is kept in the browser's session storage and sent with AI requests to the MoveMate server, which forwards it to OpenAI. MoveMate does not save the key server-side. Clear the key field or close the browser tab to remove the saved session key. Do not use a key you are not willing to send through this app's server.
+## Tech stack & structure
+
+- **Frontend** (`artifacts/movemate-abu-dhabi`): React, TypeScript, Vite, Tailwind CSS
+- **API server** (`artifacts/api-server`): Express, TypeScript, OpenAI Responses & Speech APIs
+- **Shared packages** (`lib/`): OpenAPI spec, generated client, Zod schemas, Drizzle DB setup
 
 ## Run locally
 
-Install dependencies with `pnpm install` and start the app using the workspace's standard development command. No `OPENAI_API_KEY` server secret is required; each user enters their own key in the assistant.
+```bash
+pnpm install
+PORT=3000 BASE_PATH=/ pnpm run build
+```
+
+No `OPENAI_API_KEY` server secret is required — visitors optionally supply their own key in the assistant UI.
